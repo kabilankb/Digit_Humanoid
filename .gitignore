@@ -1,0 +1,9 @@
+
+# colcon build artifacts
+digit_ros/build/
+digit_ros/install/
+digit_ros/log/
+
+# python bytecode
+__pycache__/
+*.pyc

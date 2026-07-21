@@ -1,0 +1,86 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    upper_body_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    leg_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+
+upper_body_controller:
+  ros__parameters:
+    joints:
+      # Left arm
+      - shoulder_roll_joint_left
+      - shoulder_pitch_joint_left
+      - shoulder_yaw_joint_left
+      - elbow_joint_left
+      - left_wrist_roll
+      - left_wrist_pitch
+      - left_wrist_yaw
+      # Right arm
+      - shoulder_roll_joint_right
+      - shoulder_pitch_joint_right
+      - shoulder_yaw_joint_right
+      - elbow_joint_right
+      - right_wrist_roll
+      - right_wrist_pitch
+      - right_wrist_yaw
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
+
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+
+    allow_partial_joints_goal: true
+
+    constraints:
+      stopped_velocity_tolerance: 0.05
+      goal_time: 0.0
+
+
+leg_controller:
+  ros__parameters:
+    joints:
+      # Left leg
+      - hip_abduction_left
+      - hip_rotation_left
+      - hip_flexion_left
+      - knee_joint_left
+      - shin_to_tarsus_left
+      - toe_pitch_joint_left
+      - toe_roll_joint_left
+      # Right leg
+      - hip_abduction_right
+      - hip_rotation_right
+      - hip_flexion_right
+      - knee_joint_right
+      - shin_to_tarsus_right
+      - toe_pitch_joint_right
+      - toe_roll_joint_right
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
+
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+
+    allow_partial_joints_goal: true
+
+    constraints:
+      stopped_velocity_tolerance: 0.05
+      goal_time: 0.0

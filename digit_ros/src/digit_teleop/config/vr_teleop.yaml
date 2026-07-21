@@ -1,0 +1,20 @@
+vr_teleop_node:
+  ros__parameters:
+    # Rate at which trajectory commands are published (Hz)
+    publish_rate: 20.0
+
+    # Duration for each trajectory point (seconds)
+    trajectory_duration_sec: 0.1
+
+    # Scale factor for VR position displacement → robot workspace
+    position_scale: 1.0
+
+    # DLS IK solver parameters
+    ik_damping: 0.05      # damping factor (higher = more stable near singularities)
+    ik_max_iter: 20       # max iterations per solve
+    ik_sew_gain: 0.5      # SEW swivel angle null-space correction gain
+
+    # Output rate limit: max change per joint per published command (rad).
+    # At publish_rate=20Hz, 0.05 rad/cycle ≈ 1.0 rad/s. Caps motion so a bad
+    # reference, IK transient, or large VR jump can't command a violent move.
+    max_joint_step: 0.05

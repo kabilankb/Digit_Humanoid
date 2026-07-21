@@ -13,7 +13,7 @@ from .observations_cfg import ObservationsCfg
 from .scene_cfg import DigitPickPlaceSceneCfg
 from .terminations_cfg import TerminationsCfg
 
-from devices import DualArmKeyboardCfg, DigitRetargeterCfg
+from devices import DualArmKeyboardCfg, DigitDualArmRetargeterCfg, ADBControllerCfg
 
 
 @configclass
@@ -46,8 +46,8 @@ class DigitPickPlaceEnvCfg(ManagerBasedRLEnvCfg):
         self.episode_length_s = 20.0
         self.sim.dt = 1 / 120  # 120Hz simulation
         self.sim.render_interval = 2
-        self.viewer.eye = (2.0, 2.0, 2.0)
-        self.viewer.lookat = (0.0, 0.0, 1.0)
+        self.viewer.eye = (0.0, 0.5, 3.5)
+        self.viewer.lookat = (0.0, 0.5, 1.0)
         self.enable_cameras = True
 
         # Teleop devices
@@ -59,16 +59,23 @@ class DigitPickPlaceEnvCfg(ManagerBasedRLEnvCfg):
             ),
         }
 
-        # Add XR device if OpenXR is available on this platform
+        # Hand tracking: VR controllers -> retargeter -> IK -> joints -> simulation
+        # Uses OpenXR hand tracking to read wrist poses (works with Quest controllers too)
         try:
             from isaaclab.devices.openxr import OpenXRDeviceCfg, XrCfg
 
-            devices["xr"] = OpenXRDeviceCfg(
+            from .config import ROBOT_POS, ROBOT_ROT
+
+            devices["handtracking"] = OpenXRDeviceCfg(
                 retargeters=[
-                    DigitRetargeterCfg(
+                    DigitDualArmRetargeterCfg(
                         sim_device=self.sim.device,
-                        pos_scale=1.0,
-                        rot_scale=1.0,
+                        robot_root_pos=ROBOT_POS,
+                        robot_root_quat=ROBOT_ROT,
+                        # Orientation offsets: compensate XR wrist → robot EEF alignment
+                        left_orientation_offset_deg=(35.0, 0.0, 0.0),
+                        right_orientation_offset_deg=(-35.0, 0.0, 0.0),
+                        position_offset=(0.0, 0.0, 0.0),
                     ),
                 ],
                 sim_device=self.sim.device,
@@ -79,5 +86,16 @@ class DigitPickPlaceEnvCfg(ManagerBasedRLEnvCfg):
             )
         except ImportError:
             pass
+
+        # ADB: Quest controllers via ADB -> direct pose reading -> IK -> joints
+        from .config import ROBOT_POS, ROBOT_ROT
+
+        devices["adb_teleop"] = ADBControllerCfg(
+            quest_ip="192.168.1.12",  # Quest WiFi IP
+            lp_filter_alpha=0.5,
+            robot_root_pos=ROBOT_POS,
+            robot_root_quat=ROBOT_ROT,
+            sim_device=self.sim.device,
+        )
 
         self.teleop_devices = DevicesCfg(devices=devices)

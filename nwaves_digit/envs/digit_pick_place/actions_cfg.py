@@ -1,7 +1,7 @@
 """Action configuration for Digit V4 pick-and-place.
 
 Uses Differential Inverse Kinematics for Cartesian control of both arms.
-Keyboard/spacemouse SE(3) deltas are converted to joint positions via IK.
+Absolute pose commands (7D: pos + quat) are converted to joint positions via IK.
 """
 
 from isaaclab.controllers.differential_ik_cfg import DifferentialIKControllerCfg
@@ -16,11 +16,11 @@ class ActionsCfg:
     """Action specifications for the MDP.
 
     Two separate IK action groups for independent dual-arm Cartesian control:
-    - left_arm_actions: SE(3) delta commands for left arm EEF
-    - right_arm_actions: SE(3) delta commands for right arm EEF
+    - left_arm_actions: Absolute pose commands for left arm EEF [x, y, z, qw, qx, qy, qz]
+    - right_arm_actions: Absolute pose commands for right arm EEF
 
-    Each action group takes a 6D input [dx, dy, dz, droll, dpitch, dyaw]
-    and uses differential IK (damped least squares) to convert to joint targets.
+    Each action group takes a 7D input (pos + quat) and uses differential IK (DLS)
+    to convert to joint targets. Total action space: 14D.
     """
 
     left_arm_actions = DifferentialInverseKinematicsActionCfg(
@@ -29,11 +29,11 @@ class ActionsCfg:
         body_name=LEFT_EEF_LINK,
         controller=DifferentialIKControllerCfg(
             command_type="pose",
-            use_relative_mode=True,
+            use_relative_mode=False,
             ik_method="dls",
             ik_params={"lambda_val": 0.05},
         ),
-        scale=0.5,
+        scale=1.0,
     )
 
     right_arm_actions = DifferentialInverseKinematicsActionCfg(
@@ -42,9 +42,9 @@ class ActionsCfg:
         body_name=RIGHT_EEF_LINK,
         controller=DifferentialIKControllerCfg(
             command_type="pose",
-            use_relative_mode=True,
+            use_relative_mode=False,
             ik_method="dls",
             ik_params={"lambda_val": 0.05},
         ),
-        scale=0.5,
+        scale=1.0,
     )

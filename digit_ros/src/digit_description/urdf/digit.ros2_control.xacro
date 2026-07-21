@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    gazebo_ros2_control (Gazebo Classic, v0.4.x) drives a plain "position" command
+    interface with kinematic SetPosition, which does not hold an articulated arm
+    against gravity. Use the "position_pid" command interface so the plugin applies
+    PID->effort via SetForce. Gains are read from the <param> tags below
+    (prefix "position_pid_"). The interface is still exported to controllers as
+    "position", so the JointTrajectoryController config is unchanged.
+  -->
+  <xacro:macro name="pos_pid_iface" params="kp ki kd imax:=50.0 lo='' hi=''">
+    <command_interface name="position_pid">
+      <xacro:if value="${lo != ''}"><param name="min">${lo}</param></xacro:if>
+      <xacro:if value="${hi != ''}"><param name="max">${hi}</param></xacro:if>
+    </command_interface>
+    <!-- PID gains read by extractPID from joint-level <param> tags, prefix "pos_" -->
+    <param name="pos_kp">${kp}</param>
+    <param name="pos_ki">${ki}</param>
+    <param name="pos_kd">${kd}</param>
+    <param name="pos_max_integral_error">${imax}</param>
+    <param name="pos_min_integral_error">${-imax}</param>
+    <param name="pos_antiwindup">true</param>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+
+    <!-- ========== LEFT ARM (upper body control) ========== -->
+    <joint name="shoulder_roll_joint_left">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-1.309" hi="1.309"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="shoulder_pitch_joint_left">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-2.5307" hi="2.5307"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="shoulder_yaw_joint_left">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-1.7453" hi="1.7453"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="elbow_joint_left">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-1.3526" hi="1.3526"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="left_wrist_roll">
+      <xacro:pos_pid_iface kp="80.0" ki="1.0" kd="5.0" imax="20.0" lo="-1.5708" hi="1.5708"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="left_wrist_pitch">
+      <xacro:pos_pid_iface kp="80.0" ki="1.0" kd="5.0" imax="20.0" lo="-1.5708" hi="1.5708"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="left_wrist_yaw">
+      <xacro:pos_pid_iface kp="80.0" ki="1.0" kd="5.0" imax="20.0" lo="-1.5708" hi="1.5708"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <!-- ========== RIGHT ARM (upper body control) ========== -->
+    <joint name="shoulder_roll_joint_right">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-1.309" hi="1.309"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="shoulder_pitch_joint_right">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-2.5307" hi="2.5307"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="shoulder_yaw_joint_right">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-1.7453" hi="1.7453"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="elbow_joint_right">
+      <xacro:pos_pid_iface kp="400.0" ki="2.0" kd="20.0" lo="-1.3526" hi="1.3526"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="right_wrist_roll">
+      <xacro:pos_pid_iface kp="80.0" ki="1.0" kd="5.0" imax="20.0" lo="-1.5708" hi="1.5708"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="right_wrist_pitch">
+      <xacro:pos_pid_iface kp="80.0" ki="1.0" kd="5.0" imax="20.0" lo="-1.5708" hi="1.5708"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="right_wrist_yaw">
+      <xacro:pos_pid_iface kp="80.0" ki="1.0" kd="5.0" imax="20.0" lo="-1.5708" hi="1.5708"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <!-- ========== LEFT LEG (locked / position hold) ========== -->
+    <joint name="hip_abduction_left">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="hip_rotation_left">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="hip_flexion_left">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="knee_joint_left">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="shin_to_tarsus_left">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="toe_pitch_joint_left">
+      <xacro:pos_pid_iface kp="150.0" ki="2.0" kd="8.0" imax="40.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="toe_roll_joint_left">
+      <xacro:pos_pid_iface kp="150.0" ki="2.0" kd="8.0" imax="40.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <!-- ========== RIGHT LEG (locked / position hold) ========== -->
+    <joint name="hip_abduction_right">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="hip_rotation_right">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="hip_flexion_right">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="knee_joint_right">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="shin_to_tarsus_right">
+      <xacro:pos_pid_iface kp="800.0" ki="5.0" kd="40.0" imax="200.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="toe_pitch_joint_right">
+      <xacro:pos_pid_iface kp="150.0" ki="2.0" kd="8.0" imax="40.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="toe_roll_joint_right">
+      <xacro:pos_pid_iface kp="150.0" ki="2.0" kd="8.0" imax="40.0"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+
+  </ros2_control>
+
+</robot>
